@@ -814,35 +814,6 @@ table.data-table tbody tr.highlight { background: rgba(252, 163, 17, 0.07); }
 .step-link:hover { text-decoration: underline; }
 
 /* Viva Accordion */
-.viva-item {
-  background: var(--bg-alt);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-.viva-q {
-  width: 100%;
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: left;
-}
-.viva-q:hover { background: rgba(255, 255, 255, 0.03); }
-.viva-a {
-  padding: 0 18px 16px;
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.65;
-  display: none;
-}
-.viva-item.open .viva-a { display: block; }
-.viva-item.open .viva-plus { transform: rotate(45deg); color: var(--accent); }
-.viva-plus { font-size: 20px; transition: transform 0.15s; color: var(--muted); }
 
 /* ---------------- CODE & PLAYGROUND TAB ---------------- */
 .playground-grid {
@@ -1110,4 +1081,164 @@ pre.code-block {
   .hero, .kpi-grid, .bento-2col, .playground-grid, .grid-4, .step-row { grid-template-columns: 1fr; }
   .portals, .grid-3, .grid-2, .pvt-grid { grid-template-columns: 1fr; }
   .nav-links { display: none; }
+}
+/* ==================== MOTION & ANIMATIONS ==================== */
+
+/* Subtle ambient glow drift on hero */
+.home-view {
+  position: relative;
+  overflow-x: hidden;
+}
+
+.home-view::before {
+  content: "";
+  position: fixed;
+  top: -180px;
+  right: -140px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(252, 163, 17, 0.14) 0%, rgba(252, 163, 17, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: ambientFloat 12s ease-in-out infinite alternate;
+}
+
+@keyframes ambientFloat {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  100% { transform: translate(-40px, 35px) scale(1.12); opacity: 1; }
+}
+
+/* Staggered hero entrance */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero > div:first-child .eyebrow      { animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+.hero > div:first-child h1            { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+.hero > div:first-child .hero-sub     { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+.hero > div:first-child .hero-ctas    { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both; }
+.hero > div:first-child .specs-inline { animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.40s both; }
+.hero-card                            { animation: fadeSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+
+/* Live pulsing status dot */
+.eyebrow-dot {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(252, 163, 17, 0.65); }
+  50%      { box-shadow: 0 0 0 7px rgba(252, 163, 17, 0); }
+}
+
+/* Animated signal flow on the OTA Miller compensation dashed lines */
+.hero-card svg line[stroke-dasharray] {
+  animation: signalFlow 1.6s linear infinite;
+}
+
+@keyframes signalFlow {
+  from { stroke-dashoffset: 14; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Pulsing amber nodes in the OTA schematic */
+.hero-card svg circle[fill="#FCA311"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes nodePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.38); opacity: 0.75; }
+}
+
+/* Interactive card & portal lift + spotlight sheen */
+.portal,
+.chapter-card,
+.kpi-card,
+.result-pill {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease,
+              box-shadow 0.28s ease;
+}
+
+.portal:hover {
+  transform: translateY(-5px);
+  border-color: rgba(252, 163, 17, 0.55);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(252, 163, 17, 0.18);
+}
+
+.portal:hover .portal-link {
+  transform: translateX(4px);
+}
+
+.portal-link {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+
+.result-pill:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 10px 26px rgba(252, 163, 17, 0.16);
+}
+
+/* Tactile buttons */
+.btn-primary,
+.btn-ghost,
+.btn-inspector,
+.chap-chip,
+.seg-tab {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(252, 163, 17, 0.32);
+}
+
+.btn-primary:active,
+.btn-ghost:active,
+.chap-chip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Scroll-triggered reveal utility */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth tab panel entrance */
+.tab-panel:not(.hidden) {
+  animation: tabFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Animated hit-rate bars */
+.hit-fill {
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

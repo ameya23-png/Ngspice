@@ -713,26 +713,6 @@
       })
       .join("");
 
-    // Viva Q&A Accordion
-    const viva = [
-      ["What does nominal tt mean?", "Typical-Typical — it means we assumed the silicon transistors came out of the factory at their normal average speed, at room temperature (27°C) and normal 1.8 V supply. That let us solve Gap 1 cleanly before worrying about extreme hot/cold corners (Gap 2)."],
-      ["What is a Gaussian Process in simple words?", "Think of it as a smart math map that predicts how good an untested circuit will be based on past runs — AND also tells us how unsure it is. That uncertainty score tells ACL-BO where it still needs to explore."],
-      ["Why did we start with 20 Latin Hypercube tries?", "Latin Hypercube Sampling (LHS) spreads our first 20 guesses evenly across all 8 knobs so they don't accidentally clump together in one corner of the search space."],
-      ["Why did Differential Evolution get 19.4 passing hits while ACL-BO got 17.0?", "Because DE stayed safely clustered around conservative ~0.81 mW circuits. ACL-BO deliberately pushed right up against the 60° Phase Margin and 50 MHz Bandwidth limits to squeeze power down to 0.619 mW."],
-      ["Why did ACL-BO take 35.6 seconds while Random Search took 0.001 seconds?", "Random Search doesn't think at all. ACL-BO spends ~0.18 seconds per step retraining 5 Gaussian Process models. On a real slow SPICE simulator, spending 35 seconds to avoid thousands of wasted simulations is a massive net win."],
-      ["Why does the 5-seed benchmark use mock_spice.py while the 6K library uses real ngspice?", "Running 3,000 total multi-seed benchmark evaluations in real ngspice takes hours on a student laptop. So we ran the 5-seed head-to-head race on our smooth physics stand-in (mock_spice.py), and separately built & verified the real SkyWater 130nm ngspice pipeline (spice_engine.py, dataset_all.csv, good_designs.csv)."],
-    ];
-    document.getElementById("viva-list").innerHTML = viva
-      .map(
-        ([q, a], i) => `
-      <div class="viva-item ${i === 0 ? "open" : ""}" id="viva-${i}">
-        <button class="viva-q" onclick="document.getElementById('viva-${i}').classList.toggle('open')">
-          <span>${q}</span><span class="viva-plus">+</span>
-        </button>
-        <div class="viva-a">${a}</div>
-      </div>`
-      )
-      .join("");
   }
 
   window.inspectSkyGood = function (idx) {
@@ -976,4 +956,73 @@
   }
 
   init();
+})();
+/* ==================== MOTION & MICRO-INTERACTIONS ==================== */
+(function initMotion() {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  // 1. Scroll-triggered reveals for chapters, portals, and cards
+  const revealTargets = document.querySelectorAll(
+    ".portal, .chapter-card, .story-band, .kpi-grid > *, .bento-card"
+  );
+  revealTargets.forEach((el, idx) => {
+    el.classList.add("reveal");
+    el.style.transitionDelay = `${Math.min((idx % 4) * 65, 220)}ms`;
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+  );
+  revealTargets.forEach((el) => observer.observe(el));
+
+  // Re-trigger reveals when switching between Home / Explore tabs
+  const origSwitchTab = window.switchTab;
+  if (typeof origSwitchTab === "function") {
+    window.switchTab = function (...args) {
+      origSwitchTab.apply(this, args);
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".tab-panel:not(.hidden) .reveal").forEach((el) => {
+          el.classList.add("is-visible");
+        });
+      });
+    };
+  }
+
+  // 2. Subtle 3D tilt on the hero OTA schematic card
+  const heroCard = document.querySelector(".hero-card");
+  if (heroCard) {
+    heroCard.addEventListener("mousemove", (e) => {
+      const rect = heroCard.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroCard.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    });
+    heroCard.addEventListener("mouseleave", () => {
+      heroCard.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+    });
+  }
+
+  // 3. Smooth count-up for hero winner power (0.619 mW)
+  const rpVal = document.querySelector(".rp-val");
+  if (rpVal) {
+    const target = 0.619;
+    const duration = 900;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      rpVal.textContent = `${(target * eased).toFixed(3)} mW`;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 })();
