@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACL-BO / SKY130 — AI Analog Circuit Sizing Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== VIEW 1: CLEAN HOME PAGE ==================== -->
+  <section id="home-view" class="home-view">
+    <div class="container">
+      <header class="top-nav">
+        <button class="brand" onclick="goHome()">
+          <span class="brand-mark"><span class="brand-core"></span></span>
+          <span>ACL-BO</span><span class="brand-sub">/ SKY130</span>
+        </button>
+        <nav class="nav-links">
+          <button class="nav-link" onclick="openExplore('story')">EL Story</button>
+          <button class="nav-link" onclick="openExplore('benchmarks')">Benchmarks</button>
+          <button class="nav-link" onclick="openExplore('library')">6K Library</button>
+          <button class="nav-link" onclick="openExplore('code')">Code &amp; Try It</button>
+          <button class="btn-primary" onclick="openExplore('benchmarks')">Open Lab &rarr;</button>
+        </nav>
+      </header>
+    </div>
+
+    <div class="container">
+      <main class="hero">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            SkyWater 130nm &middot; Nominal tt (27&deg;C, 1.8 V) &middot; Experiential Learning
+          </div>
+          <h1>Analog sizing,<span class="accent-line">26.7% less power.</span></h1>
+          <p class="hero-sub">
+            3,000 random SPICE guesses produced zero working amplifiers. By focusing cleanly on <strong>Gap 1</strong> under typical-typical (<code>tt</code>) parameters, our Active Constraint-Learning Bayesian Optimizer finds a valid <strong>0.619 mW</strong> circuit within 200 tries.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-primary btn-primary-lg" onclick="openExplore('benchmarks')">Explore Hybrid A + C Lab &rarr;</button>
+            <button class="btn-ghost" onclick="openExplore('story')">Read EL Report Story &rarr;</button>
+          </div>
+          <div class="specs-inline">
+            <span>Gain &ge; 60 dB</span> &middot;
+            <span>GBW &ge; 50 MHz</span> &middot;
+            <span>PM &ge; 60&deg;</span> &middot;
+            <span>Power &le; 1.0 mW</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="panel-top">
+            <span>TWO-STAGE MILLER OTA</span>
+            <span class="pill-subtle">Gap 1 &middot; 8 Tuned Knobs</span>
+          </div>
+          <svg viewBox="0 0 460 248" width="100%" aria-label="Two-Stage Miller OTA Architecture">
+            <line x1="20" y1="22" x2="404" y2="22" stroke="#E6E6E4" stroke-width="1.8" />
+            <text x="414" y="26" fill="#6F7F9E" font-size="11" font-family="JetBrains Mono, monospace">1.8V</text>
+            <line x1="20" y1="226" x2="404" y2="226" stroke="#E6E6E4" stroke-width="1.8" />
+            <text x="414" y="230" fill="#6F7F9E" font-size="11" font-family="JetBrains Mono, monospace">GND</text>
+
+            <line x1="95" y1="22" x2="95" y2="126" stroke="#B0B8C9" stroke-width="1.3" opacity="0.6" />
+            <line x1="190" y1="22" x2="190" y2="126" stroke="#B0B8C9" stroke-width="1.3" opacity="0.6" />
+            <line x1="142" y1="126" x2="142" y2="226" stroke="#B0B8C9" stroke-width="1.3" opacity="0.6" />
+            <line x1="348" y1="22" x2="348" y2="226" stroke="#B0B8C9" stroke-width="1.3" opacity="0.6" />
+
+            <line x1="190" y1="90" x2="294" y2="90" stroke="#FCA311" stroke-width="1.9" />
+            <circle cx="190" cy="90" r="4.2" fill="#FCA311" />
+            <line x1="258" y1="90" x2="258" y2="150" stroke="#FCA311" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line x1="258" y1="150" x2="348" y2="150" stroke="#FCA311" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="348" cy="150" r="4.2" fill="#FCA311" />
+
+            <rect x="46" y="42" width="192" height="36" rx="9" fill="#1F3154" stroke="rgba(230,230,228,0.16)" stroke-width="1.2" />
+            <text x="142" y="64" text-anchor="middle" fill="#E6E6E4" font-size="12" font-family="Space Grotesk, sans-serif">Active Load  M3 &middot; M4</text>
+
+            <rect x="46" y="106" width="192" height="38" rx="9" fill="rgba(252,163,17,0.13)" stroke="#FCA311" stroke-width="1.5" />
+            <text x="142" y="129" text-anchor="middle" fill="#FCA311" font-size="12.5" font-weight="700" font-family="Space Grotesk, sans-serif">Diff Pair  M1 &middot; M2</text>
+
+            <rect x="78" y="170" width="128" height="34" rx="9" fill="#1F3154" stroke="rgba(230,230,228,0.16)" stroke-width="1.2" />
+            <text x="142" y="191" text-anchor="middle" fill="#E6E6E4" font-size="12" font-family="Space Grotesk, sans-serif">Tail  Ibias</text>
+
+            <rect x="294" y="60" width="108" height="62" rx="10" fill="rgba(252,163,17,0.13)" stroke="#FCA311" stroke-width="1.5" />
+            <text x="348" y="88" text-anchor="middle" fill="#FCA311" font-size="12.5" font-weight="700" font-family="Space Grotesk, sans-serif">Stage 2</text>
+            <text x="348" y="106" text-anchor="middle" fill="#E6E6E4" font-size="11" font-family="Space Grotesk, sans-serif">M6 &middot; M7</text>
+
+            <rect x="294" y="170" width="108" height="36" rx="9" fill="#1F3154" stroke="rgba(230,230,228,0.16)" stroke-width="1.2" />
+            <text x="348" y="192" text-anchor="middle" fill="#E6E6E4" font-size="12" font-family="Space Grotesk, sans-serif">Bias Sink</text>
+
+            <rect x="236" y="136" width="44" height="26" rx="7" fill="#0C1526" stroke="#FCA311" stroke-width="1.4" />
+            <text x="258" y="153" text-anchor="middle" fill="#FCA311" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">Cc</text>
+          </svg>
+
+          <button class="result-pill" onclick="inspectDefaultWinner()">
+            <div>
+              <div class="rp-label">ACL-BO BEST &middot; SEED 20 (#86) &middot; CLICK TO INSPECT</div>
+              <div class="rp-val">0.619 mW</div>
+            </div>
+            <div class="rp-metrics">
+              <strong>80.92 dB</strong> Gain &middot; <strong>61.49&deg;</strong> PM<br />
+              <strong>51.43 MHz</strong> Bandwidth
+            </div>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <div class="container">
+      <div class="portals">
+        <button class="portal" onclick="openExplore('story')">
+          <div class="portal-head"><span class="portal-num">01</span><span class="portal-title">The 4 Gaps &rarr; 1 Choice</span></div>
+          <div class="portal-desc">Plain-English EL report walkthrough: why we focused on Gap 1 under nominal tt settings and how that led to ACL-BO.</div>
+          <div class="portal-link">Read EL Story &rarr;</div>
+        </button>
+        <button class="portal" onclick="openExplore('benchmarks')">
+          <div class="portal-head"><span class="portal-num">02</span><span class="portal-title">200-Try Benchmark Race</span></div>
+          <div class="portal-desc">Interactive convergence scrubber, clickable Pareto scatter, and 5-seed M1&ndash;M4 comparison table.</div>
+          <div class="portal-link">Open Bento Charts &rarr;</div>
+        </button>
+        <button class="portal" onclick="openExplore('code')">
+          <div class="portal-head"><span class="portal-num">03</span><span class="portal-title">6K SPICE, Code &amp; Live Knobs</span></div>
+          <div class="portal-desc">Browse 6,000 real SKY130 runs, read all 6 Python scripts, and tune the 8 OTA knobs live in your browser.</div>
+          <div class="portal-link">Open Code &amp; Simulator &rarr;</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: HYBRID A + C EXPLORER ==================== -->
+  <section id="explore-view" class="explore-view hidden">
+    <header class="subnav">
+      <div class="subnav-inner">
+        <button class="back-btn" onclick="goHome()">&larr; Home</button>
+
+        <div class="seg-tabs" role="tablist">
+          <button class="seg-tab" data-tab="story" onclick="switchTab('story')"><span class="tab-num">01</span>EL Story</button>
+          <button class="seg-tab active" data-tab="benchmarks" onclick="switchTab('benchmarks')"><span class="tab-num">02</span>Benchmarks</button>
+          <button class="seg-tab" data-tab="library" onclick="switchTab('library')"><span class="tab-num">03</span>6K Library</button>
+          <button class="seg-tab" data-tab="code" onclick="switchTab('code')"><span class="tab-num">04</span>Code &amp; Try It</button>
+        </div>
+
+        <div class="nav-controls">
+          <select id="seed-select" class="select-pill" onchange="onSeedChange(this.value)" title="Select Benchmark Seed">
+            <option value="all">Seed: All (5-Seed Mean)</option>
+            <option value="10">Seed 10</option>
+            <option value="20">Seed 20 (0.619 mW Best)</option>
+            <option value="30">Seed 30</option>
+            <option value="40">Seed 40</option>
+            <option value="50">Seed 50</option>
+          </select>
+          <button class="btn-inspector" onclick="toggleDrawer(true)">Inspector</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+
+      <!-- ---------- TAB 1: EL STORY ---------- -->
+      <div id="tab-story" class="tab-panel hidden">
+        <div class="story-band">
+          <div>
+            <div class="story-eyebrow">01 / EXPERIENTIAL LEARNING STORYLINE</div>
+            <div class="story-title">From 0 / 3,000 Random Failures to 0.619 mW</div>
+            <div class="story-sub">Our exact step-by-step journey—written cleanly so every member of our first-year team can walk through the problem, scope, algorithm, and numbers with confidence.</div>
+          </div>
+          <div class="gap-pills">
+            <span class="gp solved">Gap 1: Sample Efficiency &#10003;</span>
+            <span class="gp">Gap 2: PVT (Future)</span>
+            <span class="gp">Gaps 3&ndash;4: Scoped Out</span>
+          </div>
+        </div>
+
+        <div class="chapter-nav">
+          <button class="chap-chip" onclick="scrollToId('chap-1')">01 &middot; The Problem</button>
+          <button class="chap-chip" onclick="scrollToId('chap-2')">02 &middot; 4 Gaps &rarr; 1 (tt)</button>
+          <button class="chap-chip" onclick="scrollToId('chap-3')">03 &middot; Why ACL-BO</button>
+          <button class="chap-chip" onclick="scrollToId('chap-4')">04 &middot; Build Order</button>
+          <button class="chap-chip" onclick="scrollToId('chap-5')">05 &middot; Viva Q&amp;A</button>
+        </div>
+
+        <div class="story-stack">
+          <!-- Chapter 1 -->
+          <article id="chap-1" class="chapter-card">
+            <div class="chap-kicker">CHAPTER 01 &middot; THE PROBLEM</div>
+            <h2 class="chap-h2">Tuning 8 Connected Knobs Without Breaking the Amplifier</h2>
+            <p class="chap-p">
+              Every phone and sensor uses tiny analog amplifiers on silicon chips. We worked on a classic <strong>Two-Stage Miller Op-Amp (OTA)</strong> in <strong>SkyWater 130nm</strong> (1.8 V supply). To make it work, you have to tune <strong>8 continuous numbers</strong> (transistor widths, lengths, bias current, and a compensation capacitor) at the same time—and fixing one metric almost always hurts another:
+            </p>
+            <div class="grid-4">
+              <div class="mini-box">
+                <div class="mini-title">DC Gain <span class="mini-val">&ge; 60 dB</span></div>
+                <div class="mini-body">How strongly the amplifier boosts a weak signal. Longer transistors help gain, but slow the circuit down.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Bandwidth (GBW) <span class="mini-val">&ge; 50 MHz</span></div>
+                <div class="mini-body">How fast it reacts to changing signals. Higher current speeds it up, but burns more power.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Phase Margin <span class="mini-val">&ge; 60&deg;</span></div>
+                <div class="mini-body">How stable it is (too low and it oscillates). Bigger capacitor <code>Cc</code> stabilizes it, but lowers bandwidth.</div>
+              </div>
+              <div class="mini-box solved">
+                <div class="mini-title">Power <span class="mini-val">&le; 1.0 mW</span></div>
+                <div class="mini-body">How much energy it consumes. Our main goal: push power <strong>as low as possible</strong> while passing all 3 rules above.</div>
+              </div>
+            </div>
+            <div class="callout-bar">
+              <strong>Why random guessing fails:</strong> When we ran <strong>3,000 random combinations</strong> in our real <code>ngspice</code> simulator (<code>dataset.csv</code>), <strong>0 out of 3,000 passed (0.00%)</strong>. Even across <strong>6,000 focused simulations</strong> (<code>dataset_all.csv</code>), only <strong>148 passed (2.47%)</strong>—bottoming out at <strong>0.8476 mW</strong>.
+            </div>
+          </article>
+
+          <!-- Chapter 2 -->
+          <article id="chap-2" class="chapter-card">
+            <div class="chap-kicker">CHAPTER 02 &middot; LITERATURE RESEARCH &amp; SMART SCOPING</div>
+            <h2 class="chap-h2">4 Research Gaps Found &rarr; Why We Solved Only Gap 1 at Nominal <code>tt</code></h2>
+            <p class="chap-p">
+              Reading AI-for-chip-design research showed <strong>4 big open gaps</strong>. As first-year students, trying to solve all four at once would mean doing none of them well. So we intentionally scoped our project to <strong>solve Gap 1 thoroughly</strong> under nominal typical-typical (<code>tt</code>, 27&deg;C, 1.8 V) chip parameters:
+            </p>
+            <div class="grid-4">
+              <div class="mini-box solved">
+                <div class="mini-title">Gap 1 <span class="badge-accent">SOLVED</span></div>
+                <div class="mini-body"><strong>Sample Efficiency &amp; Tight Constraints.</strong> Finding minimum-power valid circuits in &le; 200 tries instead of thousands of slow SPICE runs.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Gap 2 <span class="pill-subtle">Future Work</span></div>
+                <div class="mini-body"><strong>PVT Corners (Hot/Cold/Voltage Drift).</strong> We optimized at nominal <code>tt</code> only, and wrote <code>pvt_sweeper.py</code> to verify 27 corners afterward.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Gap 3 <span class="pill-subtle">Out of Scope</span></div>
+                <div class="mini-body"><strong>Physical Layout Parasitics (PEX).</strong> Accounting for tiny extra wire R/C after drawing physical silicon masks.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Gap 4 <span class="pill-subtle">Out of Scope</span></div>
+                <div class="mini-body"><strong>Cross-Topology Generalization.</strong> One AI sizing any arbitrary circuit family automatically without retraining.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chapter 3 -->
+          <article id="chap-3" class="chapter-card">
+            <div class="chap-kicker">CHAPTER 03 &middot; WHY THAT LED TO ACL-BO</div>
+            <h2 class="chap-h2">Picking the Right AI for a 200-Try Budget</h2>
+            <p class="chap-p">
+              Once we locked into <strong>Gap 1</strong> (tiny valid region + strict 200-try budget) at nominal <code>tt</code> settings, the algorithm choice became clear:
+            </p>
+            <div class="grid-3">
+              <div class="mini-box">
+                <div class="mini-title">Why not Pure Neural Nets / RL?</div>
+                <div class="mini-body">Deep learning needs thousands of simulations just to train—which directly breaks Gap 1 when SPICE simulations are expensive.</div>
+              </div>
+              <div class="mini-box">
+                <div class="mini-title">Why not Genetic Algorithms (DE)?</div>
+                <div class="mini-body">Evolutionary search explores blindly without a probability map, wasting many generations on broken designs or getting stuck near ~0.81 mW.</div>
+              </div>
+              <div class="mini-box solved">
+                <div class="mini-title">Why ACL-BO (Ours)?</div>
+                <div class="mini-body"><strong>Active Constraint-Learning Bayesian Optimization</strong> learns <em>how close</em> failed tries were to passing using 5 Gaussian Processes, then picks the single highest-value next test via <code>cEI = EI &times; PoF</code>.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chapter 4 -->
+          <article id="chap-4" class="chapter-card">
+            <div class="chap-kicker">CHAPTER 04 &middot; EXACT BUILD SEQUENCE</div>
+            <h2 class="chap-h2">How We Built Everything Step by Step</h2>
+            <div class="step-row">
+              <div class="step-card">
+                <div>
+                  <div class="step-num">STEP 01</div>
+                  <div class="mini-title" style="margin-top:6px;">SPICE Engine</div>
+                  <div class="mini-body">Connected Python to <code>ngspice</code> on SkyWater 130nm at nominal <code>tt</code> (27&deg;C, 1.8 V) to auto-read Gain, GBW, PM, and Power.</div>
+                </div>
+                <button class="step-link" onclick="openCodeFile('spice_engine.py')">View spice_engine.py &rarr;</button>
+              </div>
+              <div class="step-card">
+                <div>
+                  <div class="step-num">STEP 02</div>
+                  <div class="mini-title" style="margin-top:6px;">Hit the 0 / 3,000 Wall</div>
+                  <div class="mini-body">3,000 random guesses failed completely. Guided search mapped 50 good designs and 6,000 total runs (2.47% pass rate).</div>
+                </div>
+                <button class="step-link" onclick="switchTab('library')">Browse 6K Library &rarr;</button>
+              </div>
+              <div class="step-card">
+                <div>
+                  <div class="step-num">STEP 03</div>
+                  <div class="mini-title" style="margin-top:6px;">Built ACL-BO</div>
+                  <div class="mini-body">20 Latin Hypercube starting tries &rarr; continuous normalized penalties &rarr; 5 Mat&eacute;rn-5/2 GPs &rarr; 70% global + 30% local cEI search.</div>
+                </div>
+                <button class="step-link" onclick="openCodeFile('ai_engine.py')">View ai_engine.py &rarr;</button>
+              </div>
+              <div class="step-card">
+                <div>
+                  <div class="step-num">STEP 04</div>
+                  <div class="mini-title" style="margin-top:6px;">Fair 5-Seed Race</div>
+                  <div class="mini-body">Benchmarked ACL-BO vs. Random Search &amp; Differential Evolution across 5 seeds (200 tries each) on metrics M1&ndash;M4.</div>
+                </div>
+                <button class="step-link" onclick="switchTab('benchmarks')">Open Bento Benchmarks &rarr;</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chapter 5: Viva Q&A -->
+          <article id="chap-5" class="chapter-card">
+            <div class="chap-kicker">CHAPTER 05 &middot; HONEST BOUNDARY &amp; VIVA CHEAT SHEET</div>
+            <h2 class="chap-h2">Plain-English Answers to Teacher Questions</h2>
+            <p class="chap-p">Click any question to see the crisp, honest first-year explanation:</p>
+            <div id="viva-list"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 2: BENCHMARKS (BENTO WORKSPACE) ---------- -->
+      <div id="tab-benchmarks" class="tab-panel">
+        <div class="story-band">
+          <div>
+            <div class="story-eyebrow">02 / 200-TRY BENCHMARK RACE (5 SEEDS)</div>
+            <div class="story-title">Solving Gap 1 at Nominal <code>tt</code> Parameters</div>
+            <div class="story-sub">After 20 evenly spread starting tries, ACL-BO learns how close failed circuits were to passing and pushes power down to 0.619 mW.</div>
+          </div>
+          <div class="gap-pills">
+            <span class="gp solved">Gap 1: Sample Efficiency &#10003;</span>
+            <span class="gp">Gap 2: PVT (Future)</span>
+            <span class="gp">Gaps 3&ndash;4: Scoped Out</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-lbl" id="kpi-best-label">ACL-BO BEST CIRCUIT &middot; SEED 20</div>
+            <div class="kpi-main">
+              <span class="kpi-num" id="kpi-best-val">0.619</span><span class="kpi-unit">mW</span>
+              <span class="badge-good" id="kpi-best-badge">-26.7% vs Random</span>
+            </div>
+            <div class="kpi-foot" id="kpi-best-foot">Average best <strong>0.637 mW</strong> &middot; 21.2% lower than Diff Evolution</div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-lbl">RANDOM SPICE REALITY (SKY130)</div>
+            <div class="kpi-main">
+              <span class="kpi-num">0 / 3,000</span>
+            </div>
+            <div class="kpi-foot">Focused 6K runs &rarr; <strong>148 valid (2.47%)</strong> &middot; Best 0.8476 mW</div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-lbl" id="kpi-hits-label">AVG WORKING HITS OUT OF 200 TRIES</div>
+            <div class="hit-row">
+              <span class="hit-lbl">Diff Evol</span>
+              <div class="hit-track"><div id="bar-de" class="hit-fill" style="width:94%; background:#E6E6E4;"></div></div>
+              <span class="hit-val" id="val-de">19.4</span>
+            </div>
+            <div class="hit-row">
+              <span class="hit-lbl">ACL-BO</span>
+              <div class="hit-track"><div id="bar-acl" class="hit-fill" style="width:82%; background:#FCA311;"></div></div>
+              <span class="hit-val" id="val-acl">17.0</span>
+            </div>
+            <div class="hit-row">
+              <span class="hit-lbl">Random</span>
+              <div class="hit-track"><div id="bar-rs" class="hit-fill" style="width:33%; background:#6F7F9E;"></div></div>
+              <span class="hit-val" id="val-rs">6.8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Convergence Card -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">How fast each AI lowers power (200-try race)</div>
+              <div class="card-sub" id="conv-subtitle">Average best valid power &plusmn; 1 SD across 5 random seeds &middot; Drag slider or press Play</div>
+            </div>
+            <div class="scrubber-controls">
+              <button id="play-btn" class="btn-play" onclick="togglePlay()">&#9654; Play Race</button>
+              <input id="try-slider" class="range-slider" type="range" min="1" max="200" value="200" oninput="onTryScrub(this.value)" />
+              <span id="try-readout" class="badge-accent" style="font-family:var(--font-mono);">Try 200 / 200</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="conv-canvas" class="chart-canvas" height="270"></canvas>
+            <div id="conv-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-swatch" style="background:#FCA311;"></span>ACL-BO (Ours)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#E6E6E4;"></span>Differential Evolution (GA)</span>
+            <span class="leg-item"><span class="leg-swatch" style="background:#6F7F9E;"></span>Random Search (LHS)</span>
+            <span class="leg-item" style="margin-left:auto; color:var(--faint);">Dotted line at Try 20 = AI Gaussian Process loop begins</span>
+          </div>
+        </div>
+
+        <!-- Bottom Bento Row: Pareto + Verified SKY130 -->
+        <div class="bento-2col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Power vs. Signal Boost (Gain)</div>
+                <div class="card-sub">Click any glowing feasible dot to open its 8 knobs in the Inspector</div>
+              </div>
+              <span class="pill-subtle">Lower Left = Better</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="pareto-canvas" class="chart-canvas" height="270"></canvas>
+              <div id="pareto-tooltip" class="chart-tooltip hidden"></div>
+            </div>
+            <div class="chart-legend">
+              <span class="leg-item"><span class="leg-dot" style="background:#FCA311;"></span>ACL-BO Feasible</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#E6E6E4;"></span>Diff Evolution</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#6F7F9E;"></span>Random Search</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#2A3E63;"></span>Infeasible tries</span>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-head" style="margin-bottom:8px;">
+                <div>
+                  <div class="card-title">Verified SKY130</div>
+                  <div class="card-sub">Top real <code>ngspice</code> circuits (<code>good_designs.csv</code>)</div>
+                </div>
+                <span class="badge-good">Real SPICE</span>
+              </div>
+              <div id="sky-quick-list"></div>
+            </div>
+            <button class="btn-outline" style="margin-top:14px; flex:none;" onclick="switchTab('library')">Browse all 6,000 SPICE runs &rarr;</button>
+          </div>
+        </div>
+
+        <!-- M1-M4 Metrics Table -->
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head" style="margin-bottom:4px;">
+            <div>
+              <div class="card-title">Formal M1&ndash;M4 Benchmark Table (5 Seeds &times; 200 Budget)</div>
+              <div class="card-sub">Exact metrics computed directly from <code>benchmark_results.json</code></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>M1 &middot; Avg Tries to 1st Valid</th>
+                  <th>M2 &middot; Avg Best Power</th>
+                  <th>M2 &middot; Best Single Power</th>
+                  <th>M3 &middot; Seed Success</th>
+                  <th>M3 &middot; Valid Hits / 200</th>
+                  <th>M4 &middot; Avg Runtime</th>
+                </tr>
+              </thead>
+              <tbody id="m14-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 3: 6K SKY130 LIBRARY ---------- -->
+      <div id="tab-library" class="tab-panel hidden">
+        <div class="story-band">
+          <div>
+            <div class="story-eyebrow">03 / REAL SKYWATER 130NM NGSPICE DATASET</div>
+            <div class="story-title">6,000 Real SPICE Simulations Explorer</div>
+            <div class="story-sub">Every number below comes directly from our real headless <code>ngspice</code> SkyWater 130nm runs at nominal <code>tt</code> (27&deg;C, 1.8 V). Click any point or table row to inspect its physical transistor sizes.</div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="kpi-lbl">BROAD RANDOM LHS</div>
+            <div class="kpi-num" style="font-size:28px;">0 / 3,000</div>
+            <div class="kpi-foot" style="margin-top:4px;"><code>dataset.csv</code> &middot; 0.00% feasible</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">COMBINED 6K DATASET</div>
+            <div class="kpi-num" style="font-size:28px; color:var(--accent);">148 / 6,000</div>
+            <div class="kpi-foot" style="margin-top:4px;"><code>dataset_all.csv</code> &middot; 2.47% yield</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">LOWEST REAL SPICE POWER</div>
+            <div class="kpi-num" style="font-size:28px; color:var(--good);">0.8476 mW</div>
+            <div class="kpi-foot" style="margin-top:4px;">60.21 dB &middot; 60.12&deg; &middot; 50.36 MHz</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">CURATED GOOD DESIGNS</div>
+            <div class="kpi-num" style="font-size:28px;">50 / 50</div>
+            <div class="kpi-foot" style="margin-top:4px;"><code>good_designs.csv</code> &middot; Best 0.8645 mW</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">SKY130 Real SPICE Design Space</div>
+              <div class="card-sub">All 148 feasible circuits plotted over a sample of infeasible runs &middot; Click any amber dot to inspect</div>
+            </div>
+            <div class="scrubber-controls">
+              <label style="font-size:12px; color:var(--muted);">Y-Axis:</label>
+              <select id="sky-yaxis" class="select-pill" onchange="drawSkyScatter()">
+                <option value="g">DC Gain (dB) [&ge; 60]</option>
+                <option value="pm">Phase Margin (&deg;) [&ge; 60]</option>
+                <option value="gbw">Bandwidth (MHz) [&ge; 50]</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="sky-canvas" class="chart-canvas" height="280"></canvas>
+            <div id="sky-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Feasible SKY130 Circuits Table</div>
+              <div class="card-sub">Click any row to open all 8 physical transistor dimensions in the Inspector</div>
+            </div>
+            <div class="scrubber-controls">
+              <select id="sky-source-filter" class="select-pill" onchange="renderSkyTable()">
+                <option value="all">dataset_all.csv (148 feasible)</option>
+                <option value="good">good_designs.csv (50 curated)</option>
+              </select>
+              <select id="sky-sort" class="select-pill" onchange="renderSkyTable()">
+                <option value="p">Sort: Lowest Power</option>
+                <option value="g">Sort: Highest Gain</option>
+                <option value="pm">Sort: Highest Phase Margin</option>
+                <option value="gbw">Sort: Highest Bandwidth</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Power (mW)</th>
+                  <th>DC Gain (dB)</th>
+                  <th>Phase Margin (&deg;)</th>
+                  <th>GBW (MHz)</th>
+                  <th>W_in (&micro;m)</th>
+                  <th>W_stage2 (&micro;m)</th>
+                  <th>I_bias (&micro;A)</th>
+                  <th>C_c (pF)</th>
+                </tr>
+              </thead>
+              <tbody id="sky-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- TAB 4: CODE & INTERACTIVE TRY IT ---------- -->
+      <div id="tab-code" class="tab-panel hidden">
+        <div class="story-band">
+          <div>
+            <div class="story-eyebrow">04 / INTERACTIVE SIMULATOR, PVT READINESS &amp; FULL SOURCE CODE</div>
+            <div class="story-title">Try Tuning the 8 Knobs &amp; Inspect Every Line of Code</div>
+            <div class="story-sub">Let your evaluator drag a single transistor knob to feel how fragile the 4 specs are, then inspect our complete Python codebase underneath.</div>
+          </div>
+        </div>
+
+        <!-- Live 8-Knob OTA Simulator + PVT Preview -->
+        <div class="playground-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Live 8-Knob OTA Playground (<code>mock_spice.py</code>)</div>
+                <div class="card-sub">Drag any knob &mdash; watch how lowering Power pushes Bandwidth or Phase Margin past the cliff</div>
+              </div>
+              <div class="scrubber-controls">
+                <button class="btn-play" onclick="loadPlaygroundPreset('winner')">Load ACL-BO Winner</button>
+                <button class="btn-outline" style="padding:6px 11px; flex:none;" onclick="loadPlaygroundPreset('random')">Random Guess</button>
+              </div>
+            </div>
+
+            <div id="live-status-banner" class="live-spec-box pass" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div>
+                <div style="font-size:11px; font-family:var(--font-mono); color:var(--muted);">LIVE CIRCUIT VERDICT</div>
+                <div id="pg-verdict" style="font-size:18px; font-weight:700; color:var(--good);">PASS &mdash; ALL 4 SPECS MET</div>
+              </div>
+              <div id="pg-power-big" style="font-size:26px; font-weight:700; font-family:var(--font-mono); color:var(--accent);">0.619 mW</div>
+            </div>
+
+            <div class="grid-4" style="gap:10px; margin-bottom:14px;">
+              <div class="spec-tile"><div class="spec-k">Gain (&ge; 60 dB)</div><div class="spec-v" id="pg-gain">80.92 dB</div></div>
+              <div class="spec-tile"><div class="spec-k">GBW (&ge; 50 MHz)</div><div class="spec-v" id="pg-gbw">51.43 MHz</div></div>
+              <div class="spec-tile"><div class="spec-k">PM (&ge; 60&deg;)</div><div class="spec-v" id="pg-pm">61.49&deg;</div></div>
+              <div class="spec-tile"><div class="spec-k">Power (&le; 1.0)</div><div class="spec-v" id="pg-power">0.619 mW</div></div>
+            </div>
+
+            <div id="knob-sliders" class="knob-grid"></div>
+          </div>
+
+          <!-- Gap 2 PVT Preview Card -->
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="card-head" style="margin-bottom:8px;">
+                <div>
+                  <div class="card-title">Gap 2 Preview: 27-Corner PVT Matrix</div>
+                  <div class="card-sub">Built in <code>pvt_sweeper.py</code> for future corner-aware verification</div>
+                </div>
+                <span class="badge-accent">Nominal tt Highlighted</span>
+              </div>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+                Our current ACL-BO optimizes at the single glowing cell below (<strong><code>tt</code> &middot; 27&deg;C &middot; 1.80 V</strong>) to solve Gap 1 cleanly. The 26 surrounding cells show how <code>pvt_sweeper.py</code> stress-tests a finished design across extreme silicon speed, temperature, and voltage drift:
+              </p>
+              <div id="pvt-matrix" class="pvt-grid"></div>
+            </div>
+            <div class="callout-bar" style="margin-top:14px; font-size:12.5px;">
+              <strong>CLI command:</strong> <code>python pvt_sweeper.py W_in L_in W_load L_load W_s2 L_s2 I_bias C_c --csv pvt_results.csv</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source Code Explorer -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Complete Project Source Code (6 Python Files)</div>
+              <div class="card-sub">Browse every real module powering our SKY130 + ACL-BO pipeline</div>
+            </div>
+            <button class="btn-play" onclick="copyCurrentCode()">Copy Current File</button>
+          </div>
+          <div id="code-tabs" class="code-tabs"></div>
+          <div id="code-explain" class="code-explain"></div>
+          <pre id="code-viewer" class="code-block"></pre>
+        </div>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ==================== FLOATING CIRCUIT INSPECTOR DRAWER ==================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="inspector-drawer" class="inspector-drawer" aria-label="Circuit Inspector">
+    <div>
+      <div class="d-top">
+        <span>CIRCUIT INSPECTOR</span>
+        <button class="d-close" onclick="toggleDrawer(false)" aria-label="Close Inspector">&times;</button>
+      </div>
+      <div id="ins-title" class="d-title">Seed 20 &middot; Try #86</div>
+      <div id="ins-sub" class="d-sub">ACL-BO lowest-power winner &middot; PASS</div>
+      <div class="d-rule"></div>
+
+      <div class="spec-grid-2">
+        <div class="spec-tile"><div class="spec-k">Power (&le; 1.0 mW)</div><div id="ins-power" class="spec-v">0.619 mW</div></div>
+        <div class="spec-tile"><div class="spec-k">DC Gain (&ge; 60 dB)</div><div id="ins-gain" class="spec-v">80.92 dB</div></div>
+        <div class="spec-tile"><div class="spec-k">Phase Margin (&ge; 60&deg;)</div><div id="ins-pm" class="spec-v">61.49&deg;</div></div>
+        <div class="spec-tile"><div class="spec-k">Bandwidth (&ge; 50 MHz)</div><div id="ins-gbw" class="spec-v">51.43 MHz</div></div>
+      </div>
+
+      <div class="d-rule"></div>
+      <div id="ins-knob-label" class="kpi-lbl" style="margin-bottom:10px;">8 TUNED KNOBS (NORMALIZED)</div>
+      <div id="ins-bars"></div>
+
+      <div class="drawer-actions">
+        <button class="btn-outline" onclick="copyInspectedVector()">Copy 8-Param Vector</button>
+        <button id="ins-sim-btn" class="btn-inspector" style="flex:1;" onclick="sendInspectedToPlayground()">Try in Playground</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="d-rule"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+        <span style="font-size:13px; font-weight:700;">Gap 2 Preview (PVT)</span>
+        <span class="badge-good">27 corners</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+        Optimized at nominal <code>tt</code> (27&deg;C, 1.8 V). Ready to pass into <code>pvt_sweeper.py</code> across <code>tt/ss/ff</code>, <code>-40&deg;C to 125&deg;C</code>, and <code>&plusmn;10% VDD</code>.
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <!-- Embedded Real Project Datasets (works over file:// and Vercel HTTPS) -->
+  <script src="data/benchmark.js"></script>
+  <script src="data/sky130.js"></script>
+  <script src="data/sourceCode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
