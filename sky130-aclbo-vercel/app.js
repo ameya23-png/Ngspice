@@ -712,7 +712,6 @@
         </tr>`;
       })
       .join("");
-
   }
 
   window.inspectSkyGood = function (idx) {
@@ -957,18 +956,127 @@
 
   init();
 })();
-/* ==================== MOTION & MICRO-INTERACTIONS ==================== */
+
+/* ==================== LIVELY MOTION & MICRO-INTERACTIONS ==================== */
 (function initMotion() {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (prefersReduced) return;
 
-  // 1. Scroll-triggered reveals for chapters, portals, and cards
-  const revealTargets = document.querySelectorAll(
-    ".portal, .chapter-card, .story-band, .kpi-grid > *, .bento-card"
-  );
+  // 1. Interactive Circuit-Node Background Canvas (Home View)
+  const bgCanvas = document.getElementById("bg-circuit-canvas");
+  if (bgCanvas) {
+    const ctx = bgCanvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const mouse = { x: -9999, y: -9999 };
+    const NODE_COUNT = 38;
+    const nodes = [];
+
+    function resizeBg() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      bgCanvas.width = width * dpr;
+      bgCanvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function seedNodes() {
+      nodes.length = 0;
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 1.8 + 1.2,
+          amber: i % 3 === 0,
+        });
+      }
+    }
+
+    resizeBg();
+    seedNodes();
+    window.addEventListener("resize", () => {
+      resizeBg();
+      seedNodes();
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener("mouseleave", () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+
+    function animateBg() {
+      const homeView = document.getElementById("home-view");
+      if (homeView && !homeView.classList.contains("hidden")) {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+
+          // Subtle magnetic pull toward cursor
+          const mdx = mouse.x - n.x;
+          const mdy = mouse.y - n.y;
+          const mdist = Math.hypot(mdx, mdy);
+          if (mdist < 170 && mdist > 1) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(252, 163, 17, ${(1 - mdist / 170) * 0.28})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Connect nearby nodes like circuit traces
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dx = n.x - m.x;
+            const dy = n.y - m.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 145) {
+              const alpha = (1 - dist / 145) * 0.18;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = n.amber || m.amber
+                ? `rgba(252, 163, 17, ${alpha})`
+                : `rgba(148, 163, 184, ${alpha})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+
+          // Draw node dot
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.amber
+            ? "rgba(252, 163, 17, 0.72)"
+            : "rgba(176, 184, 201, 0.42)";
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animateBg);
+    }
+    requestAnimationFrame(animateBg);
+  }
+
+  // 2. Scroll-Triggered Staggered Reveals
+  const revealSelector = ".portal, .chapter-card, .story-band, .kpi-grid > *, .bento-card, .card";
+  const revealTargets = document.querySelectorAll(revealSelector);
+
   revealTargets.forEach((el, idx) => {
     el.classList.add("reveal");
-    el.style.transitionDelay = `${Math.min((idx % 4) * 65, 220)}ms`;
+    el.style.transitionDelay = `${Math.min((idx % 4) * 75, 240)}ms`;
   });
 
   const observer = new IntersectionObserver(
@@ -980,49 +1088,83 @@
         }
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
   );
   revealTargets.forEach((el) => observer.observe(el));
 
-  // Re-trigger reveals when switching between Home / Explore tabs
+  function revealVisiblePanel() {
+    const activeItems = document.querySelectorAll(
+      ".tab-panel:not(.hidden) .reveal, #home-view:not(.hidden) .reveal"
+    );
+    activeItems.forEach((el, idx) => {
+      el.classList.remove("is-visible");
+      el.style.transitionDelay = `${Math.min((idx % 5) * 65, 260)}ms`;
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        activeItems.forEach((el) => el.classList.add("is-visible"));
+      });
+    });
+  }
+
+  // Wrap navigation functions so animations re-trigger cleanly on tab/view switch
   const origSwitchTab = window.switchTab;
   if (typeof origSwitchTab === "function") {
     window.switchTab = function (...args) {
       origSwitchTab.apply(this, args);
-      requestAnimationFrame(() => {
-        document.querySelectorAll(".tab-panel:not(.hidden) .reveal").forEach((el) => {
-          el.classList.add("is-visible");
-        });
-      });
+      revealVisiblePanel();
+      if (args[0] === "benchmarks") {
+        animateCountUp(document.getElementById("kpi-best-val"), 0.619, 3, "");
+      }
     };
   }
 
-  // 2. Subtle 3D tilt on the hero OTA schematic card
+  const origGoHome = window.goHome;
+  if (typeof origGoHome === "function") {
+    window.goHome = function (...args) {
+      origGoHome.apply(this, args);
+      revealVisiblePanel();
+    };
+  }
+
+  // 3. 3D Mouse-Tracking Tilt on Hero OTA Schematic Card
   const heroCard = document.querySelector(".hero-card");
   if (heroCard) {
     heroCard.addEventListener("mousemove", (e) => {
       const rect = heroCard.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      heroCard.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+      heroCard.style.transform =
+        `perspective(950px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-2px)`;
     });
     heroCard.addEventListener("mouseleave", () => {
-      heroCard.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+      heroCard.style.transform = "perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)";
     });
   }
 
-  // 3. Smooth count-up for hero winner power (0.619 mW)
-  const rpVal = document.querySelector(".rp-val");
-  if (rpVal) {
-    const target = 0.619;
-    const duration = 900;
+  // 4. Cursor Spotlight Glow on Portal Cards
+  document.querySelectorAll(".portal").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // 5. Smooth Numeric Count-Up Helper
+  function animateCountUp(el, target, decimals, suffix) {
+    if (!el || isNaN(target)) return;
+    const duration = 950;
     const start = performance.now();
-    const tick = (now) => {
+    function tick(now) {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3);
-      rpVal.textContent = `${(target * eased).toFixed(3)} mW`;
+      el.textContent = (target * eased).toFixed(decimals) + suffix;
       if (p < 1) requestAnimationFrame(tick);
-    };
+    }
     requestAnimationFrame(tick);
   }
+
+  // Animate hero winner value (0.619 mW) on initial load
+  animateCountUp(document.querySelector(".rp-val"), 0.619, 3, " mW");
 })();
